@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Color Match — Kids Pro</title>
+  <meta name="theme-color" content="#0a0d1a">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <script> if ('serviceWorker' in navigator) { addEventListener('load', () => navigator.serviceWorker.register('service-worker.js')); } </script>
+</head>
+<body class="theme-blue kids-candy">
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+  <div id="transition" aria-hidden="true"></div>
+
+  <div id="app" class="container">
+    <header class="header-pro">
+      <div class="brand-row">
+        <img src="icons/logo.png" alt="Logo" class="logo-img">
+        <div>
+          <h1 class="brand">Color Match — Kids Pro</h1>
+          <p class="tagline">ألوان 🎨 + حيوانات 🐾 — متجر، إعدادات، تصنيف</p>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="coins">🪙 <b id="coins">0</b></div>
+        <div class="vols">
+          <label>Music</label><input id="volMusic" type="range" min="0" max="1" step="0.01">
+          <label>SFX</label><input id="volSfx" type="range" min="0" max="1" step="0.01">
+        </div>
+        <button id="btnMute" class="btn subtle">🔊</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- HOME -->
+      <section id="home" class="panel card glass">
+        <h2 class="hero-title center">اختار الطور اللي بغيتي تلعب:</h2>
+        <div class="home-grid">
+          <button id="goColor" class="home-btn primary">🎨 لعبة الألوان</button>
+          <button id="goMascot" class="home-btn">🐾 لعبة الحيوانات</button>
+          <button id="goShop" class="home-btn">🛍️ الحانوت</button>
+          <button id="goSettings" class="home-btn">⚙️ الإعدادات</button>
+          <button id="goLeaderboard" class="home-btn">🏆 أبطال اللعبة</button>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="settings" class="panel card glass hidden">
+        <h3>الإعدادات ⚙️</h3>
+        <div class="grid2 settings">
+          <div class="card soft glass">
+            <div class="row field"><label for="duration">المدّة</label>
+              <select id="duration" class="select"><option value="30">30</option><option value="45">45</option><option value="60" selected>60</option></select></div>
+            <div class="row field"><label for="difficulty">الصعوبة</label>
+              <select id="difficulty" class="select"><option value="easy">سهل</option><option value="normal" selected>عادي</option><option value="hard">صعب</option></select></div>
+            <div class="row field"><label for="theme">الثيم</label>
+              <select id="theme" class="select"><option value="blue" selected>أزرق</option><option value="purple">بنفسجي</option><option value="teal">فيروزي</option><option value="candy">Candy 🍭</option><option value="rainbow">Rainbow 🌈</option><option value="space">Space 🌌</option></select></div>
+            <div class="row field"><label for="voice">اللغة (النطق)</label>
+              <select id="voice" class="select"><option value="en" selected>English</option><option value="ar">العربية</option></select></div>
+            <div class="row field"><label for="mascot">الماسكوت الإفتراضي</label>
+              <select id="mascot" class="select"><option value="🐇" selected>🐇 أرنوب</option><option value="🐼">🐼 باندا</option><option value="🐧">🐧 بطريق</option><option value="🦁">🦁 أسد</option><option value="🐵">🐵 قرد</option><option value="🐱">🐱 قط</option><option value="🐶">🐶 كلب</option><option value="🦉">🦉 بومة</option><option value="🐻">🐻 دب</option><option value="🤖">🤖 روبوت</option></select></div>
+          </div>
+          <div class="card soft glass">
+            <p class="muted">القيم كتتبقى محفوظة فالجهاز ديالك باش كل مرة ترجع بنفس الإعدادات.</p>
+            <button id="backFromSettings" class="btn">⬅️ رجوع</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SHOP -->
+      <section id="shop" class="panel card glass hidden">
+        <h3>الحانوت 🛍️</h3>
+        <div id="shopGrid" class="shop-grid"></div>
+        <div class="row center"><button id="backFromShop" class="btn">⬅️ رجوع</button></div>
+      </section>
+
+      <!-- GAME COLOR -->
+      <section id="gameColor" class="hidden">
+        <div class="hud">
+          <div>الماسكوت: <span id="mascotTxt" class="mascot">🐇</span></div>
+          <div>المستوى: <b id="level">1</b></div>
+          <div>الوقت: <b id="time">0</b>s</div>
+          <div>النقاط: <b id="score">0</b></div>
+          <div>أفضل: <b id="best">0</b></div>
+          <div>سلسلة: <b id="streak">0</b></div>
+        </div>
+        <div class="card playcard glass">
+          <div id="promptWord" class="gradient-text">BLUE</div>
+          <div id="colorBox"></div>
+          <div class="actions">
+            <button id="btnNo" class="btn pill">❌ ماشي هو</button>
+            <button id="btnYes" class="btn pill primary">✅ هو هاداك</button>
+          </div>
+        </div>
+        <div class="row center">
+          <button id="btnPause" class="btn">⏸️ ستوب شوية</button>
+          <button id="btnMenu" class="btn">🏠 الدار</button>
+          <button id="btnRestart" class="btn primary">🔁 من اللول</button>
+        </div>
+      </section>
+
+      <!-- GAME MASCOT -->
+      <section id="gameMascot" class="hidden">
+        <div class="hud">
+          <div>المستوى: <b id="levelM">1</b></div>
+          <div>الوقت: <b id="timeM">0</b>s</div>
+          <div>النقاط: <b id="scoreM">0</b></div>
+          <div>سلسلة: <b id="streakM">0</b></div>
+        </div>
+        <div class="card playcard glass">
+          <div id="promptMascot" class="gradient-text">أَسَد</div>
+          <div id="emojiBox" class="emojiShow">🦁</div>
+          <div class="actions">
+            <button id="btnNoM" class="btn pill">❌ ماشي هو</button>
+            <button id="btnYesM" class="btn pill primary">✅ هو هاداك</button>
+          </div>
+        </div>
+        <div class="row center">
+          <button id="btnPauseM" class="btn">⏸️ ستوب شوية</button>
+          <button id="btnMenuM" class="btn">🏠 الدار</button>
+          <button id="btnRestartM" class="btn primary">🔁 من اللول</button>
+        </div>
+      </section>
+    </main>
+
+    <footer><small class="muted">Kids Pro — Color & Mascot Modes • Shop • Settings</small></footer>
+  </div>
+
+  <div id="toasts" class="toasts"></div>
+
+  <script src="game.js"></script>
+</body>
+</html>
